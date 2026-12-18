@@ -1,0 +1,13 @@
+server:
+  port: 9090
+  tomcat:
+    threads:
+      max: 400
+
+receiver:
+  failure-rate: ${RECEIVER_FAILURE_RATE:0.4}          # 0.4 = 40% of requests fail with 500
+  latency-ms: ${RECEIVER_LATENCY_MS:0}                # artificial delay per request
+  secret: ${RECEIVER_SECRET:dev-secret}               # must equal the endpoint's secret
+  timeout-mode-rate: ${RECEIVER_TIMEOUT_MODE_RATE:0.02} # share of requests that are recorded, then answered after 6s
+  timeout-sleep-ms: 6000
+  max-age-seconds: 300

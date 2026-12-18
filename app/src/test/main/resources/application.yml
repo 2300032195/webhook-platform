@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: webhooks
+  datasource:
+    url: jdbc:mysql://localhost:3306/webhooks?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: webhooks
+    password: webhooks
+  flyway:
+    enabled: true          # Flyway owns the schema (db/migration/V*.sql), runs on every start
+  task:
+    scheduling:
+      pool:
+        size: 2            # worker tick and stale-lock reaper must not block each other
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+webhooks:
+  ssrf:
+    enabled: true          # false only in the dev profile (so the localhost mock receiver works)
+  worker:
+    threads: 16
+    batch-size: 50
+    poll-ms: 200
+    lock-seconds: 60
+    reaper-interval-ms: 30000
+  retry:
+    base-seconds: 5
+    cap-seconds: 3600
+    max-attempts: 8
+  endpoint:
+    pause-threshold: 20
+  http:
+    timeout-seconds: 5
+  rate-limit:
+    capacity: 100
+    refill-per-second: 50
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    password-hash: ${ADMIN_PASSWORD_HASH:}   # BCrypt hash (preferred)
+    password: ${ADMIN_PASSWORD:}             # plain, only for demos: hashed at startup
+    jwt-secret: ${JWT_SECRET:}               # at least 32 characters
+    jwt-ttl-minutes: 60

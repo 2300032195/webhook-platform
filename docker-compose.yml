@@ -1,0 +1,56 @@
+# One command for everything:  docker compose up --build
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: webhooks
+      MYSQL_USER: webhooks
+      MYSQL_PASSWORD: webhooks
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 (TCP) so the check only passes once MySQL is really ready, not during first-time setup
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: ./app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/webhooks?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      SPRING_DATASOURCE_USERNAME: webhooks
+      SPRING_DATASOURCE_PASSWORD: webhooks
+      # ---- DEMO VALUES. Change all three before exposing this to the internet. ----
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: change-me-now
+      JWT_SECRET: change-this-demo-secret-to-32-or-more-characters
+      # The mock receiver lives on a private Docker address, which the SSRF guard would block.
+      # Set to "true" for any real/public deployment.
+      WEBHOOKS_SSRF_ENABLED: "false"
+      # Load-test friendly values (uncomment when running the load test):
+      # WEBHOOKS_RATE_LIMIT_CAPACITY: "100000"
+      # WEBHOOKS_RATE_LIMIT_REFILL_PER_SECOND: "100000"
+      # WEBHOOKS_RETRY_BASE_SECONDS: "1"
+      # WEBHOOKS_RETRY_CAP_SECONDS: "30"
+
+  mock-receiver:
+    build: ./mock-receiver
+    ports:
+      - "9090:9090"
+    environment:
+      RECEIVER_FAILURE_RATE: "0.4"
+      RECEIVER_SECRET: dev-secret
+      RECEIVER_TIMEOUT_MODE_RATE: "0.02"
+
+volumes:
+  mysql_data:

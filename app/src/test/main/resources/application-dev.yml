@@ -1,0 +1,9 @@
+# Local development only. Activate with: --spring.profiles.active=dev
+webhooks:
+  ssrf:
+    enabled: false
+  admin:
+    password: admin123
+    jwt-secret: dev-only-secret-dev-only-secret-0123456789
+  seed:
+    enabled: true

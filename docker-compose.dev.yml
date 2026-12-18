@@ -1,0 +1,16 @@
+# MySQL only, for running the app and mock receiver from Eclipse:
+#   docker compose -f docker-compose.dev.yml up -d
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: webhooks
+      MYSQL_USER: webhooks
+      MYSQL_PASSWORD: webhooks
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_dev_data:/var/lib/mysql
+volumes:
+  mysql_dev_data:
